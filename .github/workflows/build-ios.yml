@@ -10,9 +10,11 @@ jobs:
       - name: Install dependencies and setup iOS
         run: |
           npm install
+          npm install -D @capacitor/assets
           mkdir -p www
           echo "<h1>Loading...</h1>" > www/index.html
           npx cap add ios
+          npx capacitor-assets generate --ios
           npx cap sync ios
       - name: Build unsigned app
         run: |
