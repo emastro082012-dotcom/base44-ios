@@ -7,6 +7,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install dependencies and setup iOS
+        run: |
+          npm install
+          mkdir -p www
+          echo "<h1>Loading...</h1>" > www/index.html
+          npx cap add ios
+          npx cap sync ios
       - name: Build unsigned app
         run: |
           xcodebuild -project ios/App/App.xcodeproj \
