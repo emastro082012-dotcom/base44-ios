@@ -1,0 +1,9 @@
+{
+  "appId": "com.base6b3190287942b94b506b4677.app",
+  "appName": "Ev3ko Scooters",
+  "webDir": "www",
+  "server": {
+    "url": "https://ev3ko-ride-sync.base44.app",
+    "cleartext": true
+  }
+}
