@@ -1,9 +1,23 @@
 {
-  "appId": "com.base6b3190287942b94b506b4677.app",
-  "appName": "Ev3ko Scooters",
+  "appId": "com.base44.myapp",
+  "appName": "Base44 App",
   "webDir": "www",
   "server": {
-    "url": "https://ev3ko-ride-sync.base44.app",
-    "cleartext": true
+    "url": "https://base44.app",
+    "cleartext": true,
+    "allowNavigation": [
+      "*.base44.app",
+      "*.base44.com",
+      "https://google.com",
+      "*.google.com",
+      "*.googleapis.com",
+      "*.gstatic.com",
+      "*.clerk.accounts.dev",
+      "*.supabase.co",
+      "https://apple.com"
+    ]
+  },
+  "ios": {
+    "limitsNavigationsToAppBoundDomains": false
   }
 }
