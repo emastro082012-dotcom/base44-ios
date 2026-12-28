@@ -37,6 +37,8 @@ jobs:
             widget_target.add_file_references([swift_file])
 
             widget_target.build_configurations.each do |config|
+              config.build_settings["PRODUCT_NAME"] = "ScootWidget"
+              config.build_settings["WRAPPER_EXTENSION"] = "appex"
               config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "#{bundle_id}.ScootWidget"
               config.build_settings["INFOPLIST_FILE"] = "ScootWidget/Info.plist"
               config.build_settings["SWIFT_VERSION"] = "5.0"
@@ -75,3 +77,4 @@ jobs:
         with:
           name: unsigned-ipa
           path: unsigned-app.ipa
+
