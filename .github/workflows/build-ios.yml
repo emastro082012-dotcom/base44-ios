@@ -10,12 +10,51 @@ jobs:
       - name: Install dependencies and setup iOS
         run: |
           npm install
-          npm install -D @capacitor/assets
           mkdir -p www
           echo "<h1>Loading...</h1>" > www/index.html
           npx cap add ios
-          npx capacitor-assets generate --ios
+          if [ -f "assets/icon.png" ]; then
+            sips -s format png -z 1024 1024 assets/icon.png --out ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          fi
           npx cap sync ios
+
+      - name: Attach WidgetKit Extension
+        run: |
+          mkdir -p ios/App/ScootWidget
+          cp widget/ScootWidget.swift ios/App/ScootWidget/
+          cp widget/Info.plist ios/App/ScootWidget/
+          ruby -e '
+            require "xcodeproj"
+            proj_path = "ios/App/App.xcodeproj"
+            project = Xcodeproj::Project.open(proj_path)
+            app_target = project.targets.find { |t| t.name == "App" }
+            bundle_id = app_target.build_configurations.first.build_settings["PRODUCT_BUNDLE_IDENTIFIER"]
+
+            widget_target = project.new_target(:app_extension, "ScootWidget", :ios, "16.0")
+            group = project.main_group.new_group("ScootWidget", "ScootWidget")
+            swift_file = group.new_file("ScootWidget.swift")
+            group.new_file("Info.plist")
+            widget_target.add_file_references([swift_file])
+
+            widget_target.build_configurations.each do |config|
+              config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "#{bundle_id}.ScootWidget"
+              config.build_settings["INFOPLIST_FILE"] = "ScootWidget/Info.plist"
+              config.build_settings["SWIFT_VERSION"] = "5.0"
+              config.build_settings["TARGETED_DEVICE_FAMILY"] = "1,2"
+              config.build_settings["GENERATE_INFOPLIST_FILE"] = "NO"
+              config.build_settings["CURRENT_PROJECT_VERSION"] = "1"
+              config.build_settings["MARKETING_VERSION"] = "1.0"
+            end
+
+            app_target.add_dependency(widget_target)
+            embed_phase = app_target.new_copy_files_build_phase("Embed App Extensions")
+            embed_phase.dst_subfolder_spec = "13"
+            build_file = embed_phase.add_file_reference(widget_target.product_reference)
+            build_file.settings = { "ATTRIBUTES" => ["RemoveHeadersOnCopy"] }
+
+            project.save
+          '
+
       - name: Build unsigned app
         run: |
           xcodebuild -project ios/App/App.xcodeproj \
@@ -24,11 +63,13 @@ jobs:
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO \
             CONFIGURATION_BUILD_DIR=$PWD/build
+
       - name: Package IPA
         run: |
           mkdir -p Payload
           cp -r build/App.app Payload/
           zip -r unsigned-app.ipa Payload
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
